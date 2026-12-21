@@ -1,0 +1,72 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Python 查漏练习</title>
+<style>
+*{box-sizing:border-box}body{background:#fafbf9;color:#1d293e;margin:0 auto;padding:32px 20px 70px;max-width:870px;font:16px/1.8 "Segoe UI","Microsoft YaHei",sans-serif}a{color:#2853b5;text-decoration:none}a:hover{text-decoration:underline}h1{font-size:32px;margin:24px 0 0}h2{margin:35px 0 12px;font-size:22px}p{margin:8px 0 16px}small,summary{color:#526581}summary{cursor:pointer}details{padding:12px 0;border-bottom:1px solid #dfe4ed}table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:10px 6px;border-bottom:1px solid #dfe4ed;vertical-align:top}td:first-child{width:22%}td:nth-child(2){width:21%}button{font:inherit;color:inherit;background:white;border:1px solid #d4dae6;border-radius:8px;cursor:pointer;padding:8px 14px;text-align:left}button:hover{background:#edf2ff}button:disabled{cursor:default}button.on{background:#3056bd;color:white;border-color:#3056bd}button.ok{background:#e1f5eb;color:#195941}button.bad{background:#fbe7dd;color:#823219}.row,.options,nav{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.row{justify-content:space-between}nav{margin:22px 0}#exercise{margin-top:18px;border-top:1px solid #d5ddea;padding-top:18px}pre,code{font:15px/1.65 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}pre{background:#20293b;color:#fafbff;padding:18px;border-radius:12px}.options button{max-width:100%;overflow-wrap:anywhere}.lines button{width:100%}.lines button:disabled{display:none}#feedback{padding:14px 0}h3{font-size:19px}header{font-size:14px} @media(max-width:560px){body{padding:18px 14px}td,th{font-size:13px}button{font-size:14px;padding:7px 10px}pre,code{font-size:13px}h1{font-size:26px}}
+</style>
+<header><a href="./index.html">← 返回 Python 语法</a></header><h1>Python 查漏练习</h1><p>先检查语法细节，再按执行顺序拼出完整程序。</p><nav id="groups"></nav><div id="exercise"></div>
+<script>
+const practice=[
+['哪一个可以直接作为变量名？','_class2','2class','class','a-b','可含数字但不能以数字开头。关键字 class 不可用，Class 可以。名字区分大小写。'],
+['哪一项是普通赋值语句？','x = 3','x == 3','x + 3','abs(x)','普通等号建立绑定，其余表达式都能求出一个值。'],
+['哪种开发顺序较合理？','明确输入输出 → 设计算法 → 编码 → 测试','写代码 → 定义问题 → 设计','测试 → 编码 → 设计','编码 → 交付 → 设计','设计算法可以用伪代码或流程图。测试应包含正常与边界输入。'],
+['表达式跨行，哪一种合法？','x = (1 +\n     2)','x = 1 +\n2','x = 1 # + 2\n  3','x = (1 + 2','圆括号内可以隐式续行。# 后面到行尾为注释。'],
+['程序输出什么？','[1, 3, 2] [] [2, 3, 1]','[3, 2, 1] [] [2, 3, 1]','None [] [1, 3, 2]','[1, 3, 2] [1, 3, 2] [2, 3, 1]','reversed 只反向遍历，不排序、不改原表。迭代器第一次转列表后已耗尽。','a = [2, 3, 1]\nit = reversed(a)\nprint(list(it), list(it), a)'],
+['输出什么？','(2, 3) tuple','[2, 3] list','(2, 3) list','TypeError','tuple 接收可迭代对象，元组切片仍为元组。','a = tuple(range(4))[2:]\nprint(a, type(a).__name__)'],
+['输出什么？','Hello world | Hello World','HELLO WORLD | Hello World','Hello World | Hello world','Hello world | HELLO WORLD','capitalize 处理整串首字母，title 对这个例子中的两个词分别处理。','s = "hELLO wORLD"\nprint(s.capitalize(), s.title(), sep=" | ")'],
+['输出什么？','[(1, 2), (2, 1)]','[(2, 1), (1, 2)]','[(1, 1), (2, 2)]','[]','第一层 for 在外侧，第二层在内侧，最后用 if 筛掉相等组合。','print([(x,y) for x in [1,2] for y in [1,2] if x != y])'],
+['输出什么？','2','3','1','TypeError','花括号里只有一个表达式，产生集合。去掉空白后两个 a 合并。','print(len({s.strip() for s in [" a","a ","b"]}))'],
+['从 1 到 10 取 5 个互不相同的整数，哪句符合要求？','random.sample(range(1,11),5)','random.choices(range(1,11), k=5)','[random.randint(1,10)] * 5','random.sample(range(1,10), 5)','sample 对这里的不同元素无放回抽样。choices 允许重复。列表乘法只会复制一次抽到的值。'],
+['哪个表达式能判断整数列表中的元素全都互异？','len(set(a)) == len(a)','set(a) == a','len(set(a)) == 1','len(a) > 0','去重后长度不变，说明原本没有重复项。空列表也满足。'],
+['输出什么？','120','24','0','720','乘法累计从 1 开始。range 的结束值不包含在内。','v = 1\nfor i in range(1, 6):\n    v *= i\nprint(v)'],
+['初值 100，每轮增加当前值的 10%，两轮后输出什么？','121.00','120.00','110.00','121.0','下一轮基数包含上一轮新增值。格式化保留两位小数。','v = 100\nfor _ in range(2):\n    v *= 1.1\nprint(f"{v:.2f}")'],
+['a 非零，求两个不同实根前应判断什么？','b*b - 4*a*c > 0','b*b - 4*a*c >= 0','b*b - 4*a*c == 0','math.sqrt(b*b - 4*a*c) != 0','判别式等于 0 是重根。为负数时调用 math.sqrt 会抛 ValueError，所以先判断再开方。'],
+['输出什么？','ab cd ef','ab ab cd','ab cd abcdef','a b cdef','每次读取后位置向前移动。无参数 read 从当前位置读取到文件末尾。','from io import StringIO\nf = StringIO("abcdef")\nprint(f.read(2), f.read(2), f.read())'],
+['文件初始为 abcdef，r+ 打开后执行以下操作，结果是什么？','XYcdef','XY','abcdefXY','abcdef','r+ 从开头覆盖，不截断。w+ 会先清空，a+ 写入时追加到末尾。','with open(path, "r+") as f:\n    f.write("XY")\n    f.seek(0)\n    print(f.read())'],
+['形参和实参分别是什么？','形参 x，实参 3','形参 3，实参 x','形参 square，实参 x','形参 9，实参 3','定义里的 x 是形参，调用时给的 3 是实参。函数体第一条字符串是文档字符串，可由 square.__doc__ 查看。','def square(x):\n    "Return the square."\n    return x*x\nprint(square(3))'],
+['输出什么？','0','-2','None','ValueError','设置方法把负数限制为 0。前导单下划线表示非公开约定，不强制禁止访问。','class Box:\n    def set_n(self, x): self._n = max(0, x)\n    def get_n(self): return self._n\nb = Box()\nb.set_n(-2)\nprint(b.get_n())'],
+['文件确实不存在，假定父目录可访问，结果是什么？','EF','F','ESF','SF','打开文件时就触发异常，跳过 else，仍执行 finally。不要在 finally 中无条件关闭一个可能还未绑定的变量。','try:\n    with open(path) as f: print(f.read())\nexcept FileNotFoundError: print("E", end="")\nelse: print("S", end="")\nfinally: print("F")'],
+['程序的输出是什么？','6','<class int>','2,3','23','eval能执行表达式，只在此辨认固定字面代码。处理外部输入时用 split 和显式类型转换。','a, b = eval("2,3")\nprint(a * b)']
+]
+const tasks=[
+['逐位求和','给定正整数，反复累加各位，直到只剩一位。按函数、外层循环、内层循环、返回值和调用的顺序还原。','def digit_root(n):\n    while n >= 10:\n        total = 0\n        while n > 0:\n            total += n % 10\n            n //= 10\n        n = total\n    return n\nprint(digit_root(79))','79 先变成 16，再变成 7。每轮开始要把 total 清零。'],
+['文件与累计人数','scores.txt 每行是学号和两门整数成绩。统计总分相同的人数，按总分降序打印分数、人数、累计人数。先建字典，完成读取后再初始化累计值。','counts = {}\nwith open("scores.txt", encoding="utf-8") as f:\n    for line in f:\n        sid, a, b = line.split(",")\n        score = int(a) + int(b)\n        counts[score] = counts.get(score, 0) + 1\ntotal = 0\nfor score in sorted(counts, reverse=True):\n    total += counts[score]\n    print(score, counts[score], total)','输入 01,60,30 和 02,50,50 时，先打印 100 1 1，再打印 90 1 2。'],
+['继承与异常','先写基础类，拒绝负分，再写子类。复用父类初始化，给分数加 5。最后构造实例并打印结果。','class Score:\n    def __init__(self, value):\n        if value < 0:\n            raise ValueError("negative")\n        self.value = value\nclass Bonus(Score):\n    def __init__(self, value):\n        super().__init__(value)\n        self.value += 5\nprint(Bonus(70).value)','输出 75。若传入负值，父类抛出 ValueError，加分语句不会执行。'],
+['相邻词频','把句子按空白切开。先建词表，再建频数字典，用错位配对统计相邻的两个词，最后返回字典。','def pairs(text):\n    words = text.split()\n    counts = {}\n    for left, right in zip(words, words[1:]):\n        key = left + " " + right\n        counts[key] = counts.get(key, 0) + 1\n    return counts\nprint(pairs("a a a b"))','相邻词对允许重叠，a a 出现两次，a b 出现一次。']]
+const solutions=["先检查首字符，再检查剩下的字符，最后排除关键字。2class 首位是数字，a-b 被解释为减法，class 是类定义关键字。下划线允许出现在开头，数字也可以放在后面，所以 _class2 合法。","单个等号先求右侧的值，再让左侧名字绑定到它。双等号得出一个布尔值，不改变 x。加法和 abs 调用也只产生结果。若要保存它们，需要另加赋值。","以摄氏转华氏为例，先约定输入摄氏温度、输出华氏温度，再写公式和处理顺序，然后翻译成 Python。最后可以用 0 对应 32、100 对应 212 检验。只有先明确目标，才能判断程序是否算对。","第一种写法的左括号在首行尚未闭合，解释器会继续读取下一行。单独以加号结尾不能自然续行。井号后的内容不参与计算。最后一种缺少右括号，表达式不完整。","从右向左读原列表，依次读到 1、3、2。第一次 list 取走全部值，第二次再取只能得到空列表。整个过程没有给原列表赋值。若把 reversed 换成 a.reverse()，原列表会改变，返回值也不能交给 list 遍历。","range(4) 给出 0、1、2、3。tuple 保存这四项。切片从下标 2 一直走到末尾，得到两项元组。即使只剩一个元素，元组切片也不会自动变成整数。","两边输入相同。capitalize 先把开头 h 大写，再把后续字母统一小写。title 处理到第二个单词时还会把它的首字母 w 大写。中间的竖线是额外打印的字符串。","固定 x 为 1，依次搭配 2 和 3，两对都满足不相等。随后 x 为 2，搭配 2 时被过滤，搭配 3 时保留。这里两层循环会尝试四对，zip 只会尝试两对。","三个原字符串逐项清理后得到 a、a、b。结果表达式周围是花括号，且没有键值冒号，所以在加入第二个 a 时集合大小不会增加。把花括号换成方括号才会得到长度 3。","先确认上界，range 的终点不计入，所以要写 11 才含 10。再确认不重复，sample 在不同的候选位置中无放回抽取。这里候选值本身互异。随机调用后乘 5 只重复第一次得到的那个数。","拿 [4,4,7] 做反例，长度从 3 变为 2，说明原来有重复。再看 [4,7]，长度始终是 2。只有比较去重前后长度能同时处理这两种情况和空表。","这里是求 5 的阶乘。range 给出 1 到 5，累计量依次为 1、2、6、24、120。若把起点设为 0，第一次乘法就会把结果变成零，后面无法恢复。","第一轮基数是 100，增长 10 后得到 110。第二轮的 10% 以 110 为基数，增长 11 得到 121。最后的格式说明要求显示两位小数，所以还要保留两个零。","若判别式为正，正负两个平方根不同，除以相同的非零分母仍给出两个根。等于零时两个分子相同。小于零时没有实根。先开平方再判断正负会错过处理负值的机会。","从位置零开始，前两次读取分别让位置前进到 2、4。最后一次没有显式长度，只从当前位置读到末尾。若希望最后打印完整字符串，必须先回到开头。","原来六个位置依次存 a 到 f。写入只覆盖前两个位置，底下四个字符继续存在。seek 回到位置零之后读出六个字符。若改用 w+，旧内容会在写入之前清空。若用 a+，写入会在末尾。","调用时先求实参表达式得到整数 3，进入函数后局部名字 x 指向该整数。返回的 9 是计算结果，不属于原来的参数。文档字符串只是记录用途，不参与乘法。","把 -2 传给设置器。max 只保留 0 与 -2 中较大的数，所以真正保存到对象的是 0。读取器再取出刚刚保存的属性。若题意要求拒绝负数，应换成显式抛出异常。","文件打开动作本身就可能失败。这里还来不及进入 with 内部，先进入对应的异常处理器并打印 E。else 只在无异常时执行，所以跳过 S。finally 不受上述分支影响，继续输出 F。","固定表达式中的逗号构造二元组 (2,3)。解包让 a 和 b 分别指向两个整数，乘法得 6。若换成字符串拆分，必须显式转换为整数后才能按相同方式相乘。","第一层循环判断当前的 n 是否还需要拆位。每次进入时先清空本轮总和。内层先取个位再整除，不能把两句调换。79 的两次取余得到 9 和 7，内层结束时 n 为零，这才把总和 16 交给下一轮。外层第二次得到 7，退出后才 return。如果把 return 放在外层内部，79 会错误地停在 16。","字典必须建在文件循环外，否则读一行就丢掉前一行的计数。每轮先分字段、再转成绩、再更新次数。所有分数读完才能确定降序，所以第二个 for 与 with 平级。累计值跨分数保留，当前档先加再打印。若两行同为 90，应该只有一行 90 2 2。","先完成父类定义，子类声明才能找到 Score。父类中先检查负值，合法时才保存属性，所以赋值行与 if 对齐。子类先通过 super 完成保存，随后才能读取旧值加 5。两个初始化方法的函数头完全一样，放到任一对应位置都有效。最后的测试调用必须退出两个类的缩进。","先由 split 消除多余空白，建立本次调用专用的空字典。每次 zip 提供两个相邻词，先构造键再读取次数。两次遇到 a a，计数从 0 到 1 再到 2。return 必须在循环之外，否则第一对之后立刻退出。空输入没有进入循环，也应返回空字典。"]
+let state={group:0,i:0,done:{},miss:{}},picked=[],locked=false,order=[],memory=false
+const key='crx-python-check-1',box=document.querySelector('#exercise')
+try{Object.assign(state,JSON.parse(localStorage.getItem(key)))}catch{memory=true}
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{memory=true}}
+function id(){return state.group+'-'+state.i}
+function start(g,i=0){
+ state.group=g;state.i=i;picked=[];locked=false
+ const q=(g?tasks:practice)[i]
+ order=(g?q[2].split('\n'):q.slice(1,5)).map((_,i)=>i)
+ for(let n=order.length-1;n;n--){const j=Math.floor(Math.random()*(n+1));[order[n],order[j]]=[order[j],order[n]]}
+ save();draw()
+}
+function draw(){
+ const {group:g,i}=state,arr=g?tasks:practice,q=arr[i],lines=g?q[2].split('\n'):[],done=arr.filter((_,j)=>state.done[g+'-'+j]).length
+ document.querySelector('#groups').innerHTML=['细节自查 20 题','整题排序 4 题'].map((t,j)=>'<button class="'+(g===j?'on':'')+'" onclick="start('+j+')">'+t+'</button>').join('')
+ box.innerHTML='<div class="row"><small>第 '+(i+1)+' / '+arr.length+' 题　已答对 '+done+' 题</small><small>'+(memory?'仅本次保留':'')+'</small></div><h3>'+esc(q[0])+'</h3>'+(g?'<p>'+esc(q[1])+'</p><pre>'+esc(picked.map(j=>lines[j]).join('\n')||'点选下方代码行')+'</pre>':q[6]?'<pre>'+esc(q[6])+'</pre>':'')+'<div class="options '+(g?'lines':'')+'">'+order.map(j=>'<button '+(locked||picked.includes(j)?'disabled':'')+' class="'+(!g&&locked?(j===0?'ok':picked.includes(j)?'bad':''):'')+'" onclick="pick('+j+')"><code>'+esc(g?lines[j]:q[j+1])+'</code></button>').join('')+'</div><div id="feedback"></div><div class="row"><button onclick="start('+g+','+((i+arr.length-1)%arr.length)+')">上一题</button>'+(g&&!locked?'<button onclick="picked.pop();draw()">撤销</button>':'')+'<button class="on" onclick="advance()">'+(i===arr.length-1?'查看本组结果':'下一题 →')+'</button></div>'
+ if(locked){
+ const correct=picked.every((v,j)=>v===j)
+ const bad=picked.findIndex((v,j)=>v!==j)
+ document.querySelector('#feedback').innerHTML='<strong>'+(correct?'正确。':g?'第 '+(bad+1)+' 行与指定顺序不同。':'正确答案为 '+esc(q[1])+'。')+'</strong>'+esc(g?q[3]:q[5])+'<h3>逐步解析</h3><p>'+esc(solutions[g?20+i:i])+'</p>'+(g&&!correct?'<pre>'+esc(q[2])+'</pre>':'')+(!correct?'<button onclick="start('+g+','+i+')">重做</button>':'')
+ }
+}
+function pick(j){
+ if(locked||picked.includes(j))return
+ picked.push(j)
+ if(!state.group||picked.length===order.length){locked=true;state.done[id()]=picked.every((v,i)=>v===i);save()}
+ draw()
+}
+function advance(){
+ const {group:g,i}=state,arr=g?tasks:practice
+ if(i<arr.length-1)start(g,i+1)
+ else{let todo=arr.map((_,j)=>j).filter(j=>!state.done[g+'-'+j])
+ box.innerHTML='<h2>已答对 '+(arr.length-todo.length)+' / '+arr.length+'</h2><p>'+(todo.length?'下面是答错或跳过的题。':'本组已完成。')+'</p><div class="options">'+todo.map(j=>'<button onclick="start('+g+','+j+')">'+(j+1)+' '+esc(arr[j][0])+'</button>').join('')+'</div><p><button class="on" onclick="start('+(1-g)+')">'+(g?'回到细节自查':'进入整题排序')+'</button></p>'}
+ box.scrollIntoView({block:'start'})
+}
+start(state.group,state.i)
+</script></html>
